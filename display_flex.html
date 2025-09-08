@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flexbox 자주 쓰는 패턴 모음</title>
+  <style>
+    :root {
+      --bg:#0f172a;         /* 배경 (slate-900) */
+      --panel:#111827;      /* 패널 (gray-900) */
+      --muted:#1f2937;      /* 카드 배경 (gray-800) */
+      --text:#e5e7eb;       /* 텍스트 (gray-200) */
+      --sub:#9ca3af;        /* 보조텍스트 (gray-400) */
+      --accent:#22d3ee;     /* 하이라이트 (cyan-400) */
+      --border:#334155;     /* 테두리 (slate-700) */
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
+      background: linear-gradient(180deg, var(--bg), #020617);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    h1, h2 { margin: 0 0 .75rem; }
+    h1 { font-size: clamp(22px, 3vw, 32px); }
+    h2 { font-size: clamp(18px, 2.2vw, 22px); color: var(--accent); }
+    p  { margin: .25rem 0 .75rem; color: var(--sub); }
+    code,kbd { background: #0b1220; padding: .15rem .35rem; border-radius: .35rem; border: 1px solid var(--border); }
+    .container {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 0 20px 40px;
+    }
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+    .section {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: radial-gradient(1200px 300px at 100% -50%, rgba(34,211,238,.08), transparent 60%), var(--panel);
+      padding: 18px;
+    }
+    .demo-area {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--muted);
+      min-height: 120px;
+    }
+    .badge { font-size: 12px; color: var(--sub); border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; }
+    .row { display: flex; gap: 10px; }
+    .item {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .ghost { opacity: .6 }
+    .spacer { height: 6px; }
+    .note { font-size: 12px; color: var(--sub); margin-top: .5rem; }
+
+    /* 1) 가로·세로 중앙 정렬 */
+    .center {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 180px;
+    }
+    .center .item { font-weight: 600; }
+
+    /* 2) 헤더 내비게이션 */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: #0b1220;
+    }
+    .nav .menu { display: flex; gap: 12px; }
+    .btn {
+      border: 1px solid var(--border); background: transparent; color: var(--text);
+      padding: 8px 12px; border-radius: 10px; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* 3) 사이드바 + 본문 */
+    .layout { display: flex; min-height: 220px; gap: 12px; }
+    .sidebar { flex: 0 0 240px; border-radius: 10px; border: 1px solid var(--border); background: #0b1220; padding: 10px; }
+    .content { flex: 1 1 auto; min-width: 0; border-radius: 10px; border: 1px solid var(--border); background: #0b1220; padding: 10px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; }
+
+    /* 4) 카드 랩 + 최소 너비 */
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; }
+    .card { flex: 1 1 220px; border: 1px solid var(--border); background: #0b1220; border-radius: 12px; padding: 14px; }
+    .card h3 { margin: 0 0 .5rem; font-size: 16px; }
+
+    /* 5) 동일 너비 버튼 그룹 */
+    .btns { display: flex; gap: 10px; }
+    .btns > .btn { flex: 1 1 0; }
+
+    /* 6) 세로 정렬(column) + gap */
+    .col { display: flex; flex-direction: column; gap: 10px; min-height: 160px; }
+    .col .item { padding: 14px; }
+
+    /* 7) space-between / around / evenly 비교 */
+    .jc-demo { display: flex; gap: 10px; min-height: 100px; align-items: center; }
+    .box { width: 60px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid var(--border); background:#0b1220; }
+
+    /* 반응형 그리드로 섹션 2열 배치 */
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .section--full { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="section section--full">
+      <h1>Flexbox 자주 쓰는 패턴 모음</h1>
+      <p>실무에서 자주 사용하는 레이아웃을 한 페이지에서 확인하세요. 각 데모 박스는 <code>display: flex</code> 기반으로 구성되어 있습니다.</p>
+      <span class="badge">Made for quick copy & paste</span>
+    </header>
+
+    <main class="grid">
+      <!-- 1) 중앙 정렬 -->
+      <section class="section">
+        <h2>1) 가로·세로 완전 중앙 정렬</h2>
+        <p><code>justify-content:center</code> + <code>align-items:center</code></p>
+        <div class="demo-area center">
+          <div class="item">Center</div>
+        </div>
+        <div class="note">컨테이너에 고정 높이 또는 <code>min-height</code> 필요</div>
+      </section>
+
+      <!-- 2) 헤더 내비게이션 -->
+      <section class="section">
+        <h2>2) 좌측 로고 · 우측 메뉴 (헤더)</h2>
+        <p><code>space-between</code>로 양 끝 정렬, 내부 메뉴는 수평 플렉스</p>
+        <div class="demo-area">
+          <div class="nav">
+            <div class="row" style="align-items:center; gap:10px;">
+              <div class="item">LOGO</div>
+              <span class="pill"><span style="width:8px;height:8px;border-radius:999px;background:var(--accent);display:inline-block;"></span>live</span>
+            </div>
+            <nav class="menu">
+              <button class="btn">Home</button>
+              <button class="btn">Docs</button>
+              <button class="btn">About</button>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3) 두 칼럼 레이아웃 -->
+      <section class="section">
+        <h2>3) 사이드바 고정 + 본문 가변</h2>
+        <p><code>flex: 0 0 240px</code> / <code>flex: 1 1 auto</code> + <code>min-width:0</code></p>
+        <div class="demo-area layout">
+          <aside class="sidebar">
+            <div class="item ghost">메뉴 1</div>
+            <div class="spacer"></div>
+            <div class="item ghost">메뉴 2</div>
+            <div class="spacer"></div>
+            <div class="item ghost">메뉴 3</div>
+          </aside>
+          <main class="content">
+            <div class="item">본문은 가변 폭이며 긴 내용도 줄바꿈됩니다. <code>min-width:0</code> 덕분에 오버플로우가 방지됩니다.</div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 4) 카드 랩 -->
+      <section class="section">
+        <h2>4) 카드 랩 + 최소 너비</h2>
+        <p><code>flex-wrap: wrap</code> + <code>flex: 1 1 220px</code>로 유동 카드</p>
+        <div class="demo-area cards">
+          <article class="card"><h3>Card 1</h3><p class="ghost">반응형으로 줄바꿈</p></article>
+          <article class="card"><h3>Card 2</h3><p class="ghost">최소 220px</p></article>
+          <article class="card"><h3>Card 3</h3><p class="ghost">남는 공간 비례 확장</p></article>
+          <article class="card"><h3>Card 4</h3><p class="ghost">wrap으로 여러 줄</p></article>
+        </div>
+      </section>
+
+      <!-- 5) 동일 너비 버튼 -->
+      <section class="section">
+        <h2>5) 동일 너비 버튼 그룹</h2>
+        <p>자식에 <code>flex: 1 1 0</code>으로 균등 분배</p>
+        <div class="demo-area btns">
+          <button class="btn">확인</button>
+          <button class="btn">취소</button>
+          <button class="btn">도움말</button>
+        </div>
+      </section>
+
+      <!-- 6) 세로 정렬 + gap -->
+      <section class="section">
+        <h2>6) 세로 스택(column) + 일정 간격</h2>
+        <p><code>flex-direction: column</code> + <code>gap</code></p>
+        <div class="demo-area col">
+          <div class="item">항목 A</div>
+          <div class="item">항목 B</div>
+          <div class="item">항목 C</div>
+        </div>
+      </section>
+
+      <!-- 7) 주축 정렬 비교 -->
+      <section class="section section--full">
+        <h2>7) 주축 정렬 비교 (row)</h2>
+        <p><code>justify-content</code>의 차이를 한눈에</p>
+
+        <div class="demo-area jc-demo" style="justify-content:flex-start;">
+          <span class="badge">flex-start</span>
+          <div class="box">1</div><div class="box">2</div><div class="box">3</div>
+        </div>
+
+        <div class="demo-area jc-demo" style="justify-content:center;">
+          <span class="badge">center</span>
+          <div class="box">1</div><div class="box">2</div><div class="box">3</div>
+        </div>
+
+        <div class="demo-area jc-demo" style="justify-content:flex-end;">
+          <span class="badge">flex-end</span>
+          <div class="box">1</div><div class="box">2</div><div class="box">3</div>
+        </div>
+
+        <div class="demo-area jc-demo" style="justify-content:space-between;">
+          <span class="badge">space-between</span>
+          <div class="box">1</div><div class="box">2</div><div class="box">3</div>
+        </div>
+
+        <div class="demo-area jc-demo" style="justify-content:space-around;">
+          <span class="badge">space-around</span>
+          <div class="box">1</div><div class="box">2</div><div class="box">3</div>
+        </div>
+
+        <div class="demo-area jc-demo" style="justify-content:space-evenly;">
+          <span class="badge">space-evenly</span>
+          <div class="box">1</div><div class="box">2</div><div class="box">3</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="section section--full" style="text-align:center;">
+      <p class="ghost">© 2025 Flex Patterns – 필요하면 섹션을 복사해 프로젝트에 바로 붙여넣기하세요.</p>
+    </footer>
+  </div>
+</body>
+</html>
